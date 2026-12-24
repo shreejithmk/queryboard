@@ -1,32 +1,29 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { api } from '../api.js'
+import { Link, Navigate } from 'react-router-dom'
+import { useAuth } from '../AuthContext.jsx'
 
 export default function Login() {
+  const { user, loading: authLoading, login } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
-  const [success, setSuccess] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
 
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
-    setSuccess('')
-    setLoading(true)
+    setSubmitting(true)
 
     try {
-      const data = await api('/auth/login', {
-        method: 'POST',
-        body: { email, password },
-      })
-      setSuccess(`Logged in as ${data.user.email}`)
+      await login(email, password)
     } catch (err) {
       setError(err.message)
-    } finally {
-      setLoading(false)
+      setSubmitting(false)
     }
   }
+
+  if (authLoading) return <p>Loading...</p>
+  if (user) return <Navigate to="/dashboard" replace />
 
   return (
     <div className="card">
@@ -54,13 +51,12 @@ export default function Login() {
           />
         </label>
 
-        <button type="submit" disabled={loading}>
-          {loading ? 'Logging in...' : 'Log in'}
+        <button type="submit" disabled={submitting}>
+          {submitting ? 'Logging in...' : 'Log in'}
         </button>
       </form>
 
       {error && <p className="error">{error}</p>}
-      {success && <p className="success">{success}</p>}
 
       <p className="footer">
         No account? <Link to="/register">Register</Link>
