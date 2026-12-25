@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { useAuth } from '../AuthContext.jsx'
+import { useAuth } from '../useAuth.js'
 
 export default function Login() {
   const { user, loading: authLoading, login } = useAuth()

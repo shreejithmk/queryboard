@@ -36,40 +36,45 @@ git clone https://github.com/shreejithmk/queryboard.git
 cd queryboard
 
 # 1. Create your environment file, then set the same password
-#    in POSTGRES_PASSWORD and DATABASE_URL
+#    in POSTGRES_PASSWORD, DATABASE_URL and TEST_DATABASE_URL,
+#    and set JWT_SECRET to a long random string
 cp .env.example .env
 
-# 2. Start PostgreSQL
+# 2. Start PostgreSQL and create the test database
 docker compose up -d
+docker compose exec db psql -U queryboard -d queryboard -c "CREATE DATABASE queryboard_test;"
 
-# 3. Install and migrate the server
+# 3. Install and migrate the server (dev and test databases)
 cd server
 npm install
 npm run migrate up
+npm run migrate up -- -d TEST_DATABASE_URL
 
 # 4. Start the API (http://localhost:4000)
 npm run dev
 ```
 
-In a second terminal, start the client:
-```bash
-cd client
-npm install
-npm run dev
-```
-The client runs at http://localhost:5173.
-
 ### Check that it works
 - `GET /health` returns `{"status":"ok"}`
 - `GET /health/db` returns the current database time
 
+## Running tests
+```bash
+cd server
+npm test
+```
+Tests run against the separate `queryboard_test` database.
+
+## API
+See [docs/api.md](docs/api.md).
+
 ## Roadmap
 - [x] Week 1: Setup
-- [ ] Week 2: Authentication
+- [x] Week 2: Authentication
 - [ ] Week 3-4: Workspaces, editor, query execution
 - [ ] Week 5-7: Real-time collaboration
 - [ ] Week 8-9: Security and roles
 - [ ] Week 10: Polish and deploy
 
 ## Status
-Week 1 complete: React client, Express server, PostgreSQL via Docker, and database migrations are set up.
+Weeks 1-2 complete: project setup, user registration and login with JWT, protected routes, React login and register pages, and automated auth tests.
