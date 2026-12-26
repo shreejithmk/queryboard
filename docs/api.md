@@ -44,3 +44,25 @@ Return the logged-in user. Requires a token.
 ## Health checks
 - `GET /health` returns `{"status":"ok"}`
 - `GET /health/db` returns the current database time
+
+## POST /workspaces
+Create a workspace. Requires a token. The caller becomes its `owner`.
+
+Request:
+```json
+{ "name": "Data Team" }
+```
+
+| Status | Meaning |
+|---|---|
+| 201 | Created. Returns `id`, `name`, `owner_id`, `created_at`, `role` |
+| 400 | Name is missing, blank, or longer than 100 characters |
+| 401 | Missing, invalid or expired token |
+
+## GET /workspaces
+List the workspaces the caller belongs to, newest first. Requires a token.
+
+| Status | Meaning |
+|---|---|
+| 200 | Returns an array of workspaces, each with the caller's `role` |
+| 401 | Missing, invalid or expired token |
