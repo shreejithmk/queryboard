@@ -26,7 +26,7 @@ const existingUser = {
 }
 
 before(async () => {
-  await pool.query('TRUNCATE users RESTART IDENTITY')
+  await pool.query('TRUNCATE users RESTART IDENTITY CASCADE')
   await request(app).post('/auth/register').send(existingUser)
 })
 
