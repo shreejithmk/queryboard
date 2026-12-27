@@ -149,3 +149,25 @@ button:disabled {
   margin-top: 1.5rem;
   opacity: 0.7;
 }
+
+.card.editor-card {
+  max-width: 900px;
+}
+
+.back-link {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+}
+
+.editor-box {
+  margin-top: 1rem;
+  overflow: hidden;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 8px;
+}
+
+.editor-status {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
