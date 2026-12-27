@@ -77,3 +77,75 @@ button:disabled {
   text-align: center;
   font-size: 0.9rem;
 }
+
+.card.wide {
+  max-width: 560px;
+}
+
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.header-row button,
+.inline-form button {
+  width: auto;
+  margin-top: 0;
+  padding: 0.6rem 1rem;
+}
+
+.secondary {
+  color: inherit;
+  background: transparent;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+}
+
+.inline-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.inline-form input {
+  flex: 1;
+  margin-top: 0;
+}
+
+.workspace-list {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workspace-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.workspace-list a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.workspace-list a:hover {
+  text-decoration: underline;
+}
+
+.badge {
+  padding: 0.15rem 0.5rem;
+  font-size: 0.75rem;
+  text-transform: capitalize;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: 999px;
+}
+
+.empty {
+  margin-top: 1.5rem;
+  opacity: 0.7;
+}
