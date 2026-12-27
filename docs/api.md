@@ -66,3 +66,12 @@ List the workspaces the caller belongs to, newest first. Requires a token.
 |---|---|
 | 200 | Returns an array of workspaces, each with the caller's `role` |
 | 401 | Missing, invalid or expired token |
+
+## GET /workspaces/:id
+Return one workspace and the caller's role. Requires a token.
+
+| Status | Meaning |
+|---|---|
+| 200 | Returns `id`, `name`, `owner_id`, `created_at`, `role` |
+| 401 | Missing, invalid or expired token |
+| 404 | Workspace doesn't exist, or the caller isn't a member |

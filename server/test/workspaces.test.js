@@ -144,3 +144,44 @@ describe('GET /workspaces', () => {
     assert.equal(res.body[0].name, 'Bob Only')
   })
 })
+
+describe('GET /workspaces/:id', () => {
+  let workspaceId
+
+  before(async () => {
+    const res = await request(app)
+      .post('/workspaces')
+      .set(bearer(alice.token))
+      .send({ name: 'Detail Test' })
+    workspaceId = res.body.id
+  })
+
+  it('rejects a request with no token', async () => {
+    const res = await request(app).get(`/workspaces/${workspaceId}`)
+    assert.equal(res.status, 401)
+  })
+
+  it('returns the workspace and role for a member', async () => {
+    const res = await request(app)
+      .get(`/workspaces/${workspaceId}`)
+      .set(bearer(alice.token))
+
+    assert.equal(res.status, 200)
+    assert.equal(res.body.name, 'Detail Test')
+    assert.equal(res.body.role, 'owner')
+  })
+
+  it('returns 404 for a user who is not a member', async () => {
+    const res = await request(app)
+      .get(`/workspaces/${workspaceId}`)
+      .set(bearer(bob.token))
+    assert.equal(res.status, 404)
+  })
+
+  it('returns 404 for a non-numeric id', async () => {
+    const res = await request(app)
+      .get('/workspaces/abc')
+      .set(bearer(alice.token))
+    assert.equal(res.status, 404)
+  })
+})

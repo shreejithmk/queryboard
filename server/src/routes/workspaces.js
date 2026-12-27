@@ -65,4 +65,28 @@ router.get('/', async (req, res) => {
   }
 })
 
+router.get('/:id', async (req, res) => {
+  if (!/^\d{1,18}$/.test(req.params.id)) {
+    return res.status(404).json({ error: 'Workspace not found' })
+  }
+
+  try {
+    const result = await pool.query(
+      `SELECT w.id, w.name, w.owner_id, w.created_at, m.role
+       FROM workspaces w
+       JOIN workspace_members m ON m.workspace_id = w.id
+       WHERE w.id = $1 AND m.user_id = $2`,
+      [req.params.id, req.user.id]
+    )
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Workspace not found' })
+    }
+    res.json(result.rows[0])
+  } catch (err) {
+    console.error('Get workspace error:', err.message)
+    res.status(500).json({ error: 'Something went wrong' })
+  }
+})
+
 export default router
