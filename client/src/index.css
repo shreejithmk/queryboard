@@ -171,3 +171,23 @@ button:disabled {
   font-size: 0.8rem;
   opacity: 0.7;
 }
+
+.subtitle .badge {
+  margin-left: 0.25rem;
+}
+
+.results-panel {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px dashed rgba(128, 128, 128, 0.5);
+  border-radius: 8px;
+}
+
+.results-panel h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.results-panel .empty {
+  margin: 0.5rem 0 0;
+}
