@@ -8,7 +8,8 @@
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
     "migrate": "node-pg-migrate -m ../db/migrations --envPath ../.env",
-    "test": "node --test --test-concurrency=1"
+    "test": "node --test --test-concurrency=1",
+    "seed": "node scripts/seed.js"
   },
   "keywords": [],
   "author": "",
