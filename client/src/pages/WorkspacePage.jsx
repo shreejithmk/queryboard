@@ -8,7 +8,7 @@ import { useColorScheme } from '../useColorScheme.js'
 
 const STARTER_SQL = `-- Write your SQL here
 SELECT name, department, salary
-FROM employees
+FROM sample.employees
 WHERE salary > 50000
 ORDER BY salary DESC;
 `
