@@ -75,3 +75,29 @@ Return one workspace and the caller's role. Requires a token.
 | 200 | Returns `id`, `name`, `owner_id`, `created_at`, `role` |
 | 401 | Missing, invalid or expired token |
 | 404 | Workspace doesn't exist, or the caller isn't a member |
+
+## POST /query/run
+Run one read-only SQL statement against the sample data. Requires a token and
+membership in the workspace.
+
+Request:
+```json
+{ "workspaceId": "1", "sql": "SELECT name, salary FROM employees LIMIT 5" }
+```
+
+| Status | Meaning |
+|---|---|
+| 200 | Returns `rows`, `rowCount` and `truncated` |
+| 400 | Missing or empty SQL, more than one statement, or an error from Postgres |
+| 401 | Missing, invalid or expired token |
+| 404 | Workspace doesn't exist, or the caller isn't a member |
+| 408 | The query ran longer than `QUERY_TIMEOUT_MS` (default 5000) and was cancelled |
+
+Limits: one statement per request, at most 500 rows, 10,000 characters of SQL.
+Queries run inside a read-only transaction with `search_path` set to `sample`.
+
+**Security status:** this is not a full sandbox yet. The server still runs the
+query with the application's database role, so a determined user could read
+other schemas such as `public.users` or call powerful built-in functions. A
+locked-down, read-only database role arrives in Weeks 8-9. Until then, only run
+QueryBoard locally or on a private port, and never deploy it or share it publicly.
