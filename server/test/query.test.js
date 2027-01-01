@@ -77,7 +77,8 @@ describe('POST /query/run', () => {
 
     assert.equal(res.status, 200)
     assert.equal(res.body.rowCount, 2)
-    assert.equal(res.body.rows[0].name, 'Test Person')
+    assert.deepEqual(res.body.columns, ['name'])
+    assert.equal(res.body.rows[0][0], 'Test Person')
     assert.equal(res.body.truncated, false)
   })
 
@@ -88,13 +89,13 @@ describe('POST /query/run', () => {
     })
 
     assert.equal(res.status, 200)
-    assert.equal(res.body.rows[0].total, 2)
+    assert.equal(res.body.rows[0][0], 2)
   })
 
   it('accepts one trailing semicolon', async () => {
     const res = await run(aliceToken, { workspaceId, sql: 'SELECT 1 AS one;' })
     assert.equal(res.status, 200)
-    assert.equal(res.body.rows[0].one, 1)
+    assert.equal(res.body.rows[0][0], 1)
   })
 
   it('rejects multiple statements', async () => {
@@ -158,5 +159,56 @@ describe('POST /query/run', () => {
   it('returns 404 for a user who is not a member of the workspace', async () => {
     const res = await run(bobToken, { workspaceId, sql: 'SELECT 1' })
     assert.equal(res.status, 404)
+  })
+})
+
+describe('POST /query/run result shape', () => {
+  it('returns column names even when there are no rows', async () => {
+    const res = await run(aliceToken, {
+      workspaceId,
+      sql: 'SELECT name, salary FROM sample.employees WHERE salary < 0',
+    })
+
+    assert.equal(res.status, 200)
+    assert.deepEqual(res.body.columns, ['name', 'salary'])
+    assert.deepEqual(res.body.rows, [])
+    assert.equal(res.body.rowCount, 0)
+  })
+
+  it('keeps duplicate column names', async () => {
+    const res = await run(aliceToken, { workspaceId, sql: 'SELECT 1 AS a, 2 AS a' })
+
+    assert.equal(res.status, 200)
+    assert.deepEqual(res.body.columns, ['a', 'a'])
+    assert.deepEqual(res.body.rows, [[1, 2]])
+  })
+
+  it('returns dates as plain text', async () => {
+    const res = await run(aliceToken, {
+      workspaceId,
+      sql: "SELECT DATE '2026-03-05' AS day",
+    })
+
+    assert.equal(res.status, 200)
+    assert.equal(res.body.rows[0][0], '2026-03-05')
+  })
+
+  it('reports how long the query took', async () => {
+    const res = await run(aliceToken, { workspaceId, sql: 'SELECT 1' })
+
+    assert.equal(res.status, 200)
+    assert.equal(typeof res.body.durationMs, 'number')
+    assert.ok(res.body.durationMs >= 0)
+  })
+
+  it('returns no columns for a statement without a result set', async () => {
+    const res = await run(aliceToken, {
+      workspaceId,
+      sql: 'SET LOCAL search_path = sample',
+    })
+
+    assert.equal(res.status, 200)
+    assert.deepEqual(res.body.columns, [])
+    assert.deepEqual(res.body.rows, [])
   })
 })
