@@ -3,6 +3,7 @@ import cors from 'cors'
 import pool from './db.js'
 import authRouter from './routes/auth.js'
 import workspacesRouter from './routes/workspaces.js'
+import queryRouter from './routes/query.js'
 
 const app = express()
 
@@ -10,6 +11,7 @@ app.use(cors())
 app.use(express.json())
 app.use('/auth', authRouter)
 app.use('/workspaces', workspacesRouter)
+app.use('/query', queryRouter)
 
 app.get('/', (req, res) => {
   res.send('QueryBoard API is running')
