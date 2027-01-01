@@ -5,6 +5,8 @@ import { sql as sqlLanguage, PostgreSQL } from '@codemirror/lang-sql'
 import { githubLight, githubDark } from '@uiw/codemirror-theme-github'
 import { api } from '../api.js'
 import { useColorScheme } from '../useColorScheme.js'
+import ResultsTable from '../components/ResultsTable.jsx'
+import { DEMO_RESULTS } from '../demoResults.js'
 
 const STARTER_SQL = `-- Write your SQL here
 SELECT name, department, salary
@@ -24,6 +26,7 @@ export default function WorkspacePage() {
   const [workspace, setWorkspace] = useState(null)
   const [error, setError] = useState('')
   const [sql, setSql] = useState(STARTER_SQL)
+  const [demoKey, setDemoKey] = useState('normal') // TEMPORARY until Day 26
 
   useEffect(() => {
     let cancelled = false
@@ -57,6 +60,8 @@ export default function WorkspacePage() {
     return <p>Loading workspace...</p>
   }
 
+  const demo = DEMO_RESULTS[demoKey]
+
   return (
     <div className="card editor-card">
       <p className="back-link">
@@ -73,7 +78,7 @@ export default function WorkspacePage() {
         <button
           type="button"
           disabled
-          title="Running queries arrives in Week 4"
+          title="Running queries arrives on Day 26"
         >
           Run
         </button>
@@ -94,8 +99,33 @@ export default function WorkspacePage() {
       </p>
 
       <section className="results-panel">
-        <h2>Results</h2>
-        <p className="empty">Run a query to see results here.</p>
+        <div className="results-header">
+          <h2>Results</h2>
+          <label className="demo-picker">
+            Demo data (temporary)
+            <select
+              value={demoKey}
+              onChange={(e) => setDemoKey(e.target.value)}
+            >
+              <option value="none">Before running a query</option>
+              <option value="normal">Sample rows</option>
+              <option value="empty">No rows</option>
+              <option value="truncated">More than 500 rows</option>
+              <option value="noResultSet">No result set</option>
+            </select>
+          </label>
+        </div>
+
+        {demo ? (
+          <ResultsTable
+            columns={demo.columns}
+            rows={demo.rows}
+            truncated={demo.truncated}
+            durationMs={demo.durationMs}
+          />
+        ) : (
+          <p className="empty">Run a query to see results here.</p>
+        )}
       </section>
     </div>
   )
