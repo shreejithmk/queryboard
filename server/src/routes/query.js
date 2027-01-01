@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import pg from 'pg'
 import pool from '../db.js'
 import { requireAuth } from '../middleware/auth.js'
 
@@ -9,6 +10,17 @@ router.use(requireAuth)
 const MAX_ROWS = 500
 const MAX_SQL_LENGTH = 10000
 const TIMEOUT_MS = Number.parseInt(process.env.QUERY_TIMEOUT_MS, 10) || 5000
+
+// Dates, times, intervals and binary data are sent as plain text, so a date
+// like 2015-03-01 stays 2015-03-01 instead of becoming a shifted timestamp.
+const TEXT_TYPE_IDS = new Set([17, 1082, 1083, 1114, 1184, 1186, 1266])
+
+const resultTypes = {
+  getTypeParser: (oid, format) =>
+    TEXT_TYPE_IDS.has(oid)
+      ? (value) => value
+      : pg.types.getTypeParser(oid, format),
+}
 
 router.post('/run', async (req, res) => {
   const { workspaceId, sql } = req.body ?? {}
@@ -53,13 +65,22 @@ router.post('/run', async (req, res) => {
     await client.query(`SET LOCAL statement_timeout = ${TIMEOUT_MS}`)
     await client.query('SET LOCAL search_path = sample')
 
-    const result = await client.query(statement)
+    const startedAt = performance.now()
+    const result = await client.query({
+      text: statement,
+      rowMode: 'array',
+      types: resultTypes,
+    })
+    const durationMs = Number((performance.now() - startedAt).toFixed(1))
+
     const allRows = result.rows ?? []
 
     res.json({
+      columns: (result.fields ?? []).map((field) => field.name),
       rows: allRows.slice(0, MAX_ROWS),
       rowCount: Math.min(allRows.length, MAX_ROWS),
       truncated: allRows.length > MAX_ROWS,
+      durationMs,
     })
   } catch (err) {
     if (err.code === '57014') {

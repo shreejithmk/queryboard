@@ -82,12 +82,31 @@ membership in the workspace.
 
 Request:
 ```json
-{ "workspaceId": "1", "sql": "SELECT name, salary FROM employees LIMIT 5" }
+{ "workspaceId": "1", "sql": "SELECT name, hire_date FROM employees LIMIT 2" }
 ```
+
+Response (200):
+```json
+{
+  "columns": ["name", "hire_date"],
+  "rows": [["Asha Raman", "2015-03-01"], ["Rahul Menon", "2016-06-15"]],
+  "rowCount": 2,
+  "truncated": false,
+  "durationMs": 3.4
+}
+```
+
+- `columns` lists the column names in order, even when there are no rows.
+  Names can repeat (for example `SELECT 1, 2`).
+- Each entry in `rows` is an array in the same order as `columns`.
+- Dates and times are returned as text (`2015-03-01`). Postgres `NUMERIC` and
+  `BIGINT` values are also text, to avoid losing precision.
+- `truncated` is `true` when more than 500 rows matched and only the first 500 are returned.
+- `durationMs` is how long the statement took to run.
 
 | Status | Meaning |
 |---|---|
-| 200 | Returns `rows`, `rowCount` and `truncated` |
+| 200 | The query ran |
 | 400 | Missing or empty SQL, more than one statement, or an error from Postgres |
 | 401 | Missing, invalid or expired token |
 | 404 | Workspace doesn't exist, or the caller isn't a member |
