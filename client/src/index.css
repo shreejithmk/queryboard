@@ -192,31 +192,6 @@ button:disabled {
   margin: 0.5rem 0 0;
 }
 
-.results-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-}
-
-.demo-picker {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0;
-  font-size: 0.8rem;
-  opacity: 0.7;
-}
-
-.demo-picker select {
-  padding: 0.25rem 0.4rem;
-  font-size: 0.8rem;
-  color: inherit;
-  background: transparent;
-  border: 1px solid rgba(128, 128, 128, 0.5);
-  border-radius: 6px;
-}
-
 .results-meta {
   margin: 0.75rem 0 0.5rem;
   font-size: 0.85rem;
