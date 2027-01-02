@@ -212,3 +212,48 @@ describe('POST /query/run result shape', () => {
     assert.deepEqual(res.body.rows, [])
   })
 })
+
+describe('POST /query/run error details', () => {
+  it('reports the code and position of a syntax error', async () => {
+    const res = await run(aliceToken, { workspaceId, sql: 'SELEC 1' })
+
+    assert.equal(res.status, 400)
+    assert.equal(res.body.code, '42601')
+    assert.equal(res.body.position, 1)
+  })
+
+  it('counts leading whitespace in the position', async () => {
+    const res = await run(aliceToken, { workspaceId, sql: '  SELEC 1' })
+
+    assert.equal(res.status, 400)
+    assert.equal(res.body.position, 3)
+  })
+
+  it('reports an unknown table', async () => {
+    const res = await run(aliceToken, {
+      workspaceId,
+      sql: 'SELECT * FROM nope',
+    })
+
+    assert.equal(res.status, 400)
+    assert.equal(res.body.code, '42P01')
+    assert.equal(typeof res.body.position, 'number')
+  })
+
+  it('reports a blocked write with the read-only code', async () => {
+    const res = await run(aliceToken, {
+      workspaceId,
+      sql: 'DELETE FROM sample.employees',
+    })
+
+    assert.equal(res.status, 400)
+    assert.equal(res.body.code, '25006')
+  })
+
+  it('leaves the code off validation errors', async () => {
+    const res = await run(aliceToken, { workspaceId, sql: 'SELECT 1; SELECT 2' })
+
+    assert.equal(res.status, 400)
+    assert.equal(res.body.code, undefined)
+  })
+})

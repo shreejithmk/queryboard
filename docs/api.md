@@ -120,3 +120,24 @@ query with the application's database role, so a determined user could read
 other schemas such as `public.users` or call powerful built-in functions. A
 locked-down, read-only database role arrives in Weeks 8-9. Until then, only run
 QueryBoard locally or on a private port, and never deploy it or share it publicly.
+
+### Error responses from POST /query/run
+Errors come back as JSON with an `error` message. Errors raised by Postgres also
+include some extra fields:
+
+```json
+{
+  "error": "column \"nme\" does not exist",
+  "code": "42703",
+  "position": 8,
+  "hint": "Perhaps you meant to reference the column \"employees.name\"."
+}
+```
+
+- `code` is the Postgres SQLSTATE error code (for example `42601` syntax error,
+  `42P01` unknown table, `25006` write blocked by the read-only transaction).
+- `position` is the character offset (counting from 1) in the submitted SQL where
+  the problem was found. It is left out when Postgres gives no position.
+- `hint` is Postgres's suggestion, when it has one.
+- Errors from QueryBoard's own checks (empty SQL, more than one statement) have
+  no `code`.

@@ -6,7 +6,8 @@ import { githubLight, githubDark } from '@uiw/codemirror-theme-github'
 import { api } from '../api.js'
 import { useColorScheme } from '../useColorScheme.js'
 import ResultsTable from '../components/ResultsTable.jsx'
-import { DEMO_RESULTS } from '../demoResults.js'
+import ErrorPanel from '../components/ErrorPanel.jsx'
+import { DEMO_RESULTS, DEMO_ERRORS } from '../demoResults.js'
 
 const STARTER_SQL = `-- Write your SQL here
 SELECT name, department, salary
@@ -60,7 +61,24 @@ export default function WorkspacePage() {
     return <p>Loading workspace...</p>
   }
 
-  const demo = DEMO_RESULTS[demoKey]
+  const demoResult = DEMO_RESULTS[demoKey]
+  const demoError = DEMO_ERRORS[demoKey]
+
+  let panel
+  if (demoError) {
+    panel = <ErrorPanel error={demoError.error} sql={demoError.sql} />
+  } else if (demoResult) {
+    panel = (
+      <ResultsTable
+        columns={demoResult.columns}
+        rows={demoResult.rows}
+        truncated={demoResult.truncated}
+        durationMs={demoResult.durationMs}
+      />
+    )
+  } else {
+    panel = <p className="empty">Run a query to see results here.</p>
+  }
 
   return (
     <div className="card editor-card">
@@ -108,24 +126,25 @@ export default function WorkspacePage() {
               onChange={(e) => setDemoKey(e.target.value)}
             >
               <option value="none">Before running a query</option>
-              <option value="normal">Sample rows</option>
-              <option value="empty">No rows</option>
-              <option value="truncated">More than 500 rows</option>
-              <option value="noResultSet">No result set</option>
+              <optgroup label="Results">
+                <option value="normal">Sample rows</option>
+                <option value="empty">No rows</option>
+                <option value="truncated">More than 500 rows</option>
+                <option value="noResultSet">No result set</option>
+              </optgroup>
+              <optgroup label="Errors">
+                <option value="syntax">Syntax error</option>
+                <option value="table">Unknown table (second line)</option>
+                <option value="column">Unknown column (with hint)</option>
+                <option value="readOnly">Blocked write</option>
+                <option value="timeout">Timeout</option>
+                <option value="validation">Two statements</option>
+              </optgroup>
             </select>
           </label>
         </div>
 
-        {demo ? (
-          <ResultsTable
-            columns={demo.columns}
-            rows={demo.rows}
-            truncated={demo.truncated}
-            durationMs={demo.durationMs}
-          />
-        ) : (
-          <p className="empty">Run a query to see results here.</p>
-        )}
+        {panel}
       </section>
     </div>
   )

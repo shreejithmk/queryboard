@@ -90,7 +90,20 @@ router.post('/run', async (req, res) => {
     }
     if (err.severity) {
       // An error from Postgres about the user's SQL (syntax error, read-only, ...).
-      return res.status(400).json({ error: err.message })
+      // Postgres counts the error position from the trimmed statement, so add the
+      // leading whitespace back to point at the text the user actually typed.
+      const leadingSpaces = sql.length - sql.trimStart().length
+      const rawPosition = Number.parseInt(err.position, 10)
+      const position = Number.isFinite(rawPosition)
+        ? rawPosition + leadingSpaces
+        : undefined
+
+      return res.status(400).json({
+        error: err.message,
+        code: err.code,
+        position,
+        hint: err.hint,
+      })
     }
     console.error('Run query error:', err.message)
     res.status(500).json({ error: 'Something went wrong' })

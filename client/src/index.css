@@ -283,3 +283,43 @@ button:disabled {
   font-style: italic;
   opacity: 0.5;
 }
+
+.error-panel {
+  margin-top: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #dc2626;
+  border-left-width: 4px;
+  border-radius: 8px;
+  background: rgba(220, 38, 38, 0.08);
+}
+
+.error-title {
+  margin: 0;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+.error-message {
+  margin: 0.35rem 0 0;
+}
+
+.error-location {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.error-snippet {
+  margin: 0.35rem 0 0;
+  padding: 0.5rem 0.75rem;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  background: rgba(128, 128, 128, 0.12);
+  border-radius: 6px;
+}
+
+.error-hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+}

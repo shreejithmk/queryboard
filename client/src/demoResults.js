@@ -58,3 +58,53 @@ export const DEMO_RESULTS = {
     durationMs: 0.4,
   },
 }
+
+
+// TEMPORARY: sample errors, in the same shape the API will return. Deleted on Day 26.
+export const DEMO_ERRORS = {
+  syntax: {
+    sql: 'SELEC name, salary\nFROM sample.employees',
+    error: {
+      message: 'syntax error at or near "SELEC"',
+      code: '42601',
+      position: 1,
+    },
+  },
+  table: {
+    sql: 'SELECT name, salary\nFROM employes\nORDER BY salary;',
+    error: {
+      message: 'relation "employes" does not exist',
+      code: '42P01',
+      position: 26,
+    },
+  },
+  column: {
+    sql: 'SELECT nme FROM employees',
+    error: {
+      message: 'column "nme" does not exist',
+      code: '42703',
+      position: 8,
+      hint: 'Perhaps you meant to reference the column "employees.name".',
+    },
+  },
+  readOnly: {
+    sql: 'DELETE FROM sample.employees',
+    error: {
+      message: 'cannot execute DELETE in a read-only transaction',
+      code: '25006',
+    },
+  },
+  timeout: {
+    sql: 'SELECT pg_sleep(10)',
+    error: {
+      message: 'Query took longer than 5000 ms and was cancelled',
+      status: 408,
+    },
+  },
+  validation: {
+    sql: 'SELECT 1; SELECT 2',
+    error: {
+      message: 'Run one statement at a time',
+    },
+  },
+}
