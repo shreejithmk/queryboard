@@ -141,3 +141,34 @@ include some extra fields:
 - `hint` is Postgres's suggestion, when it has one.
 - Errors from QueryBoard's own checks (empty SQL, more than one statement) have
   no `code`.
+  
+## Saved queries
+Named SQL snippets stored in a workspace. All routes need a token and
+membership in the workspace. Any member can list. Only owners and editors can
+create, update or delete, and viewers get `403`.
+
+A saved query looks like this:
+```json
+{
+  "id": "1",
+  "workspace_id": "3",
+  "created_by": "2",
+  "title": "Top earners",
+  "sql": "SELECT name, salary FROM employees ORDER BY salary DESC LIMIT 5",
+  "created_at": "2027-01-02T10:00:00.000Z",
+  "updated_at": "2027-01-02T10:00:00.000Z"
+}
+```
+
+| Route | What it does | Success |
+|---|---|---|
+| `GET /workspaces/:id/queries` | List saved queries, most recently changed first | 200 with an array |
+| `POST /workspaces/:id/queries` | Save a query. Body: `{ "title", "sql" }` | 201 with the new query |
+| `PUT /workspaces/:id/queries/:queryId` | Replace the title and SQL | 200 with the updated query |
+| `DELETE /workspaces/:id/queries/:queryId` | Delete a saved query | 204 with no body |
+
+Errors: `400` for a missing or too-long title (1 to 100 characters) or SQL
+(required, at most 10,000 characters); `401` for a missing or invalid token;
+`403` when a viewer tries to change something; `404` when the workspace or
+saved query doesn't exist, when the caller isn't a member, or when the query
+belongs to a different workspace.
