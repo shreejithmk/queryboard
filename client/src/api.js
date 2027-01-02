@@ -30,6 +30,7 @@ export async function api(path, options = {}) {
   if (!res.ok) {
     const error = new Error(data.error || 'Request failed')
     error.status = res.status
+    error.data = data
     throw error
   }
   return data
